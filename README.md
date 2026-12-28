@@ -46,7 +46,7 @@ The project combines a Java backend, relational database management, and WebSock
 
 ---
 
-## 🏗️ Architecture
+##  Architecture
 
 BerryChat follows a layered Spring Boot architecture.
 
@@ -89,7 +89,7 @@ BerryChat follows a layered Spring Boot architecture.
          Live Messaging
 ```
 
-## 🔒 Security
+##  Security
 
 BerryChat focuses on secure application development through:
 
@@ -102,7 +102,7 @@ BerryChat focuses on secure application development through:
 
 ---
 
-## 🎯 Project Goals
+##  Project Goals
 
 BerryChat is developed to explore real-world software engineering concepts, including:
 
@@ -116,7 +116,7 @@ BerryChat is developed to explore real-world software engineering concepts, incl
 
 ---
 
-## 👨‍💻 Author
+## Author
 
 **Dimple Pawa**
 
