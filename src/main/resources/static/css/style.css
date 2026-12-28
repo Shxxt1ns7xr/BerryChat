@@ -1,0 +1,1580 @@
+:root {
+    --ink: #2b1a22;
+    --pink: #f7a8bc;
+    --soft: #ffe4ea;
+    --paper: #fff7f8;
+    --card: #fff;
+    --grid: #fbcbd6
+}
+
+* {
+    box-sizing: border-box
+}
+
+[hidden] {
+    display: none !important
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-family: Inter, sans-serif;
+    color: var(--ink);
+    background-color: var(--soft);
+    background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 24px 24px
+}
+
+h1,
+h2 {
+    font-family: 'Space Mono', monospace
+}
+
+h3 {
+    margin: 0;
+    font-size: 14px
+}
+
+p {
+    margin: 6px 0
+}
+
+button,
+input {
+    font: inherit;
+    color: var(--ink);
+    background: var(--card);
+    border: 2px solid var(--ink);
+    border-radius: 8px;
+    padding: 8px 10px
+}
+
+button {
+    cursor: pointer;
+    font-weight: 700
+}
+
+button:disabled {
+    cursor: default
+}
+
+.on,
+.primary {
+    background: var(--pink);
+    box-shadow: 2px 2px 0 var(--ink)
+}
+
+:focus-visible {
+    outline: 3px solid #c2416b
+}
+
+.browser {
+    width: min(1200px, 100%);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    background: var(--soft);
+    border: 2px solid var(--ink);
+    border-radius: 14px 14px 0 0;
+    padding: 8px 14px
+}
+
+.dots i {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    margin-right: 6px;
+    border-radius: 50%;
+    border: 1px solid var(--ink);
+    background: #f76b7d
+}
+
+.dots i+i {
+    background: #fbc54a
+}
+
+.dots i+i+i {
+    background: #7ccf6b
+}
+
+.url {
+    width: 100%
+}
+
+.url span {
+    display: inline-block;
+    width: 70%;
+    background: var(--card);
+    border: 2px solid var(--ink);
+    border-radius: 20px;
+    padding: 4px 14px;
+    font-size: 13px
+}
+
+.card {
+    display: flex;
+    width: min(860px, 100%);
+    margin-top: 32px;
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    border-radius: 14px;
+    box-shadow: 5px 5px 0 var(--ink)
+}
+
+.card>section {
+    flex: 1;
+    padding: 32px
+}
+
+.card>.art {
+    background: var(--soft);
+    border-right: 2px solid var(--ink);
+    text-align: center
+}
+
+.frame img {
+    width: 80%;
+    border: 2px solid var(--ink)
+}
+
+.tabs {
+    display: flex;
+    margin-bottom: 16px
+}
+
+.tabs button {
+    flex: 1
+}
+
+label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 12px
+}
+
+label input,
+.primary[class] {
+    margin-top: 4px
+}
+
+#form input,
+#form .primary {
+    width: 100%
+}
+
+#forgot {
+    display: block;
+    font-size: 12px;
+    color: var(--ink);
+    margin-bottom: 10px
+}
+
+#msg {
+    color: #b00030
+}
+
+.card.chatting {
+    width: min(1200px, 100%);
+    margin-top: 20px;
+    background: none;
+    border: 0;
+    box-shadow: none
+}
+
+.chatting .art {
+    display: none
+}
+
+.card>#home {
+    position: relative;
+    display: flex;
+    padding: 0;
+    min-width: 0
+}
+
+.page {
+    background: var(--paper);
+    border: 8px solid var(--pink);
+    outline: 2px solid var(--ink);
+    border-radius: 18px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    height: 78vh
+}
+
+.left {
+    width: 290px
+}
+
+.right {
+    flex: 1;
+    min-width: 0
+}
+
+.meta {
+    font-size: 12px
+}
+
+.end {
+    text-align: right
+}
+
+.rings {
+    width: 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-around
+}
+
+.rings i {
+    height: 14px;
+    margin: 0 -12px;
+    z-index: 1;
+    border: 3px solid var(--ink);
+    border-radius: 10px;
+    background: var(--pink)
+}
+
+.box {
+    border: 2px solid var(--ink);
+    border-radius: 12px;
+    background: var(--card);
+    padding: 10px
+}
+
+.profile {
+    display: flex;
+    gap: 10px
+}
+
+.profile img {
+    width: 80px;
+    height: 80px;
+    border: 2px solid var(--ink);
+    border-radius: 12px
+}
+
+.mood {
+    font-size: 11px;
+    border: 2px solid var(--ink);
+    border-radius: 6px;
+    background: var(--soft);
+    padding: 2px 6px
+}
+
+.friends {
+    flex: 1;
+    overflow: auto
+}
+
+.friends input {
+    width: 100%;
+    margin-top: 8px
+}
+
+ul {
+    list-style: none;
+    padding: 0;
+    margin: 6px 0
+}
+
+li button {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: 0;
+    border-bottom: 1px solid var(--soft);
+    text-align: left
+}
+
+li button:hover {
+    background: var(--soft)
+}
+
+.av {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 2px solid var(--ink)
+}
+
+.tools {
+    display: flex;
+    gap: 8px
+}
+
+.panel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding: 0
+}
+
+.head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 12px;
+    background: var(--soft);
+    border-bottom: 2px solid var(--ink);
+    border-radius: 10px 10px 0 0
+}
+
+#messages {
+    flex: 1;
+    overflow: auto;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px
+}
+
+.row {
+    display: flex;
+    gap: 8px;
+    max-width: 80%
+}
+
+.row.mine {
+    align-self: flex-end;
+    flex-direction: row-reverse
+}
+
+.row small {
+    display: block
+}
+
+.mine small {
+    text-align: right
+}
+
+.row p {
+    display: inline-block;
+    margin: 2px 6px;
+    border: 2px solid var(--ink);
+    border-radius: 18px;
+    padding: 6px 14px;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap
+}
+
+.mine p {
+    background: var(--pink)
+}
+
+.row time {
+    font-size: 10px
+}
+
+#send {
+    display: flex;
+    gap: 6px;
+    padding: 8px;
+    border-top: 2px solid var(--ink)
+}
+
+#send input {
+    flex: 1;
+    min-width: 0;
+    border-radius: 20px
+}
+
+nav {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-top: 50px
+}
+
+nav button {
+    border-radius: 0 10px 10px 0;
+    background: var(--paper)
+}
+
+nav .on {
+    background: var(--pink)
+}
+
+.f {
+    position: absolute;
+    z-index: 2;
+    font-size: 54px;
+    color: #fff;
+    text-shadow: 0 0 3px var(--ink), 0 0 2px var(--ink);
+    pointer-events: none
+}
+
+.f1 {
+    left: -20px;
+    top: -20px
+}
+
+.f2 {
+    right: 50px;
+    top: -24px
+}
+
+.f3 {
+    left: -18px;
+    bottom: -22px
+}
+
+dialog {
+    border: 2px solid var(--ink);
+    border-radius: 12px;
+    box-shadow: 4px 4px 0 var(--ink);
+    background: var(--paper)
+}
+
+dialog button {
+    margin: 8px 8px 0 0
+}
+
+@media(max-width:800px) {
+
+    .card>.art,
+    .rings,
+    .f {
+        display: none
+    }
+
+    .card>#home {
+        flex-direction: column
+    }
+
+    .page {
+        width: 100%;
+        height: auto
+    }
+
+    .right {
+        height: 75vh
+    }
+
+    .friends {
+        max-height: 40vh
+    }
+
+    nav {
+        flex-direction: row;
+        flex-wrap: wrap;
+        padding: 8px 0
+    }
+
+    #send {
+        flex-wrap: wrap
+    }
+}
+
+#filter {
+    margin: 8px 12px 0
+}
+
+#emojis {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 8px
+}
+
+.settings .body {
+    padding: 14px;
+    overflow: auto
+}
+
+.settings .box {
+    margin-top: 16px;
+    background: var(--soft)
+}
+
+#typing {
+    padding: 0 12px;
+    min-height: 1.2em
+}
+
+.shared {
+    display: block;
+    max-width: 220px;
+    border: 2px solid var(--ink);
+    border-radius: 12px
+}
+
+.mini {
+    border: 0;
+    background: none;
+    font-size: 11px;
+    padding: 2px 6px;
+    text-decoration: underline
+}
+
+.status {
+    font-size: 10px;
+    text-transform: capitalize
+}
+
+#messages>.mini {
+    align-self: center
+}
+
+body[data-theme=paper] {
+    --ink: #4a3b2a;
+    --pink: #e3cfa8;
+    --soft: #f3ead7;
+    --paper: #fbf6ea;
+    --card: #fffdf6;
+    --grid: #e6d9bd
+}
+
+body[data-theme=pastel] {
+    --ink: #4b4468;
+    --pink: #cdbdf2;
+    --soft: #eee9fb;
+    --paper: #faf8ff;
+    --grid: #ddd5f5
+}
+
+body[data-theme=midnight] {
+    --ink: #e8e4ff;
+    --pink: #7a3f78;
+    --soft: #1d1b3a;
+    --paper: #24224a;
+    --card: #2e2b5c;
+    --grid: #2f2c55
+}
+
+body[data-theme=terminal] {
+    --ink: #59f287;
+    --pink: #14552c;
+    --soft: #06170d;
+    --paper: #0a2113;
+    --card: #0d2a18;
+    --grid: #123820
+}
+
+body[data-theme=brutalist] {
+    --ink: #111;
+    --pink: #ffe14d;
+    --soft: #fff;
+    --paper: #fff;
+    --grid: #ddd
+}
+
+.badge {
+    background: var(--pink);
+    border-radius: 10px;
+    padding: 0 7px;
+    font-size: 11px
+}
+
+li button time {
+    margin-left: auto;
+    font-size: 10px
+}
+
+#avatars {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 4px;
+    margin-bottom: 10px
+}
+
+#avatars button {
+    padding: 2px
+}
+
+#avatars img {
+    width: 100%;
+    display: block
+}
+
+.settings {
+    min-height: 0
+}
+
+.settings form {
+    margin: 12px 0
+}
+
+.f {
+    width: 66px;
+    height: 66px;
+    text-shadow: none;
+    background: center/contain no-repeat
+}
+
+.f4 {
+    right: 40px;
+    bottom: -24px
+}
+
+.folders i {
+    display: inline-block;
+    width: 30px;
+    height: 22px;
+    margin: 4px 6px 0 0;
+    border: 2px solid var(--ink);
+    border-radius: 3px 8px 4px 4px;
+    background: var(--pink)
+}
+
+.folders i+i {
+    background: #cdbdf2
+}
+
+.folders i+i+i {
+    background: #b9d4f5
+}
+
+#messages:empty {
+    background: url(../img/deco/empty.png) center/180px no-repeat
+}
+
+body[data-theme=paper] .f1 {
+    background-image: url(../img/deco/paper1.png)
+}
+
+body[data-theme=paper] .f2 {
+    background-image: url(../img/deco/paper2.png)
+}
+
+body[data-theme=paper] .f3 {
+    background-image: url(../img/deco/paper3.png)
+}
+
+body[data-theme=paper] .f4 {
+    background-image: url(../img/deco/paper4.png)
+}
+
+body[data-theme=pastel] .f1 {
+    background-image: url(../img/deco/pastel1.png)
+}
+
+body[data-theme=pastel] .f2 {
+    background-image: url(../img/deco/pastel2.png)
+}
+
+body[data-theme=pastel] .f3 {
+    background-image: url(../img/deco/pastel3.png)
+}
+
+body[data-theme=pastel] .f4 {
+    background-image: url(../img/deco/pastel4.png)
+}
+
+body[data-theme=midnight] .f1 {
+    background-image: url(../img/deco/midnight1.png)
+}
+
+body[data-theme=midnight] .f2 {
+    background-image: url(../img/deco/midnight2.png)
+}
+
+body[data-theme=midnight] .f3 {
+    background-image: url(../img/deco/midnight3.png)
+}
+
+body[data-theme=midnight] .f4 {
+    background-image: url(../img/deco/midnight4.png)
+}
+
+body[data-theme=brutalist] .f1 {
+    background-image: url(../img/deco/brutalist1.png)
+}
+
+body[data-theme=brutalist] .f2 {
+    background-image: url(../img/deco/brutalist2.png)
+}
+
+body[data-theme=brutalist] .f3 {
+    background-image: url(../img/deco/brutalist3.png)
+}
+
+body[data-theme=brutalist] .f4 {
+    background-image: url(../img/deco/brutalist4.png)
+}
+
+body[data-theme=pink] .f1 {
+    background-image: url(../img/deco/pink1.png)
+}
+
+body[data-theme=pink] .f2 {
+    background-image: url(../img/deco/pink2.png)
+}
+
+body[data-theme=pink] .f3 {
+    background-image: url(../img/deco/pink3.png)
+}
+
+body[data-theme=pink] .f4 {
+    background-image: url(../img/deco/pink4.png)
+}
+
+body[data-theme=paper] :is(.av, .profile img) {
+    filter: sepia(.8)
+}
+
+body[data-theme=paper] .folders i {
+    background: #e3cfa8
+}
+
+body[data-theme=pastel] .rings i {
+    background: #cdbdf2
+}
+
+body[data-theme=pastel] nav button:nth-child(odd) {
+    background: #d8eadf
+}
+
+body[data-theme=pastel] nav button:nth-child(4n) {
+    background: #fbdcd3
+}
+
+body[data-theme=pastel] .mine p {
+    background: #fbdcd3
+}
+
+body[data-theme=pastel] .row:not(.mine) p {
+    background: #dcefe4
+}
+
+body[data-theme=midnight] {
+    background-image: radial-gradient(circle at 20% 20%, #3b2a63, transparent 50%), radial-gradient(circle at 80% 80%, #14465a, transparent 50%)
+}
+
+body[data-theme=midnight] :is(.page, .browser, .box, .mine p) {
+    box-shadow: 0 0 10px #c86adf88
+}
+
+body[data-theme=terminal] {
+    font-family: 'Space Mono', monospace
+}
+
+body[data-theme=terminal] :is(.page, .box, .row p) {
+    box-shadow: 0 0 8px #59f28766
+}
+
+body[data-theme=terminal] :is(.av, .profile img, .shared) {
+    filter: grayscale(1) sepia(1) hue-rotate(70deg) saturate(3)
+}
+
+body[data-theme=terminal] .folders i {
+    background: var(--soft)
+}
+
+body[data-theme=brutalist] :is(.box, .page, .row p, nav button) {
+    border-radius: 0;
+    box-shadow: 4px 4px 0 #111
+}
+
+body[data-theme=brutalist] :is(.av, .profile img) {
+    filter: grayscale(1);
+    border-radius: 0
+}
+
+body[data-theme=brutalist] .folders i {
+    background: #fff
+}
+
+body[data-theme=brutalist] .folders i+i+i {
+    background: #ffe14d
+}
+
+body[data-theme=brutalist] .rings i {
+    background: #fff
+}
+
+/* mockup layout: one browser window holding one binder */
+body {
+    padding: 12px;
+    justify-content: center
+}
+
+.window {
+    width: min(1320px, 100%);
+    border: 2px solid var(--ink);
+    border-radius: 16px;
+    overflow: hidden;
+    background: var(--soft)
+}
+
+.window .browser {
+    width: 100%;
+    border: 0;
+    border-bottom: 2px solid var(--ink);
+    border-radius: 0
+}
+
+.card {
+    margin: 28px auto
+}
+
+.card.chatting {
+    width: 100%;
+    margin: 0;
+    padding: 28px 18px
+}
+
+.card>#home {
+    z-index: 0;
+    gap: 0
+}
+
+#home::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: -12px 92px -12px -4px;
+    background: var(--pink);
+    border: 2px solid var(--ink);
+    border-radius: 26px
+}
+
+.page {
+    height: calc(100vh - 215px);
+    min-height: 520px;
+    border: 2px solid var(--ink);
+    outline: 1px dashed var(--ink);
+    outline-offset: -7px;
+    margin: 0 0 0 8px;
+    padding: 14px
+}
+
+.right {
+    margin: 0 8px 0 0
+}
+
+.rings {
+    width: 30px;
+    justify-content: space-around;
+    padding: 60px 0
+}
+
+.rings i {
+    height: 30px;
+    margin: 0 -16px;
+    border: 0;
+    border-radius: 0;
+    background: linear-gradient(var(--paper), var(--paper)) 0 50%/100% 0 no-repeat;
+    border-top: 7px double var(--ink);
+    border-bottom: 7px double var(--ink)
+}
+
+.meta {
+    padding-left: 34px
+}
+
+.meta.end {
+    padding-right: 34px
+}
+
+nav {
+    width: 92px;
+    padding-left: 0
+}
+
+nav button {
+    width: 100%;
+    padding: 12px 4px
+}
+
+.f1 {
+    left: -24px;
+    top: -30px
+}
+
+.f2 {
+    right: 70px;
+    top: -34px
+}
+
+.f3 {
+    left: -22px;
+    bottom: -30px
+}
+
+.f4 {
+    right: 66px;
+    bottom: -30px
+}
+
+.tools button {
+    flex: 1;
+    text-transform: capitalize;
+    white-space: nowrap
+}
+
+.row p {
+    border-top-left-radius: 4px;
+    cursor: pointer
+}
+
+.mine p {
+    border-radius: 18px 4px 18px 18px
+}
+
+.more {
+    visibility: hidden;
+    text-decoration: none;
+    font-size: 16px
+}
+
+.row:hover .more,
+.more:focus {
+    visibility: visible
+}
+
+#menu {
+    position: fixed;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    min-width: 180px;
+    background: var(--card);
+    border: 2px solid var(--ink);
+    border-radius: 14px;
+    box-shadow: 4px 4px 0 var(--ink);
+    padding: 6px
+}
+
+#menu .mini {
+    text-align: left;
+    text-decoration: none;
+    font-size: 14px;
+    padding: 9px 10px
+}
+
+#menu small {
+    padding: 4px 10px;
+    font-size: 11px
+}
+
+#editbar {
+    padding: 6px 12px;
+    font-size: 12px;
+    border-top: 2px solid var(--ink);
+    background: var(--soft)
+}
+
+#editbar button {
+    padding: 0 8px
+}
+
+.scroll {
+    flex: 1;
+    overflow: auto;
+    padding: 14px
+}
+
+.scroll>input {
+    width: 100%
+}
+
+#gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 10px
+}
+
+#gallery img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border: 2px solid var(--ink);
+    border-radius: 12px
+}
+
+.settings .body {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 6px 22px;
+    align-content: start;
+    flex: 1
+}
+
+.settings .body>h3,
+.settings .body>p,
+.settings .body>.box,
+#details {
+    grid-column: 1/-1
+}
+
+.settings label input {
+    display: block;
+    width: 100%
+}
+
+.settings #passForm {
+    border-left: 2px solid var(--ink);
+    padding-left: 18px
+}
+
+.settings #askLogout {
+    justify-self: start
+}
+
+@media(max-width:800px) {
+
+    #home::before,
+    .f {
+        display: none
+    }
+
+    .page {
+        height: auto;
+        margin: 0 0 8px
+    }
+
+    .right {
+        height: 75vh
+    }
+
+    nav {
+        width: 100%
+    }
+
+    .settings .body {
+        display: block
+    }
+
+    .more {
+        visibility: visible
+    }
+}
+
+.rings i {
+    height: 11px;
+    margin: 0 -15px 20px;
+    background: var(--pink);
+    border: 2px solid var(--ink);
+    border-radius: 9px;
+    box-shadow: 0 18px 0 -2px var(--pink), 0 18px 0 0 var(--ink)
+}
+
+.side {
+    display: none
+}
+
+.sidebar .side {
+    display: block
+}
+
+.sidebar .box.grow {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 90px;
+    overflow: auto
+}
+
+.sidebar .friends {
+    display: none
+}
+
+.side input {
+    width: 100%;
+    margin: 6px 0
+}
+
+.side button {
+    font-size: 12px
+}
+
+.side small {
+    display: block;
+    font-size: 11px
+}
+
+.box.grow button {
+    width: 100%;
+    margin-top: auto;
+    flex: none
+}
+
+.sidebar .profile {
+    flex-wrap: wrap
+}
+
+.sidebar .profile img {
+    width: 64px;
+    height: 64px
+}
+
+.sidebar .mood,
+.sidebar .folders {
+    display: none
+}
+
+.profile {
+    position: relative
+}
+
+#editProfile {
+    position: absolute;
+    right: 6px;
+    bottom: 6px;
+    padding: 2px 8px
+}
+
+.left {
+    overflow: hidden
+}
+
+.card.chatting {
+    padding-bottom: 12px
+}
+
+.status {
+    position: absolute;
+    left: 12px;
+    right: 104px;
+    bottom: -40px;
+    display: flex;
+    justify-content: space-between;
+    font: 700 11px 'Space Mono', monospace
+}
+
+.card.chatting {
+    margin-bottom: 0;
+    padding-bottom: 44px
+}
+
+.spark {
+    position: absolute;
+    z-index: 2;
+    right: 100px;
+    bottom: 70px;
+    font-size: 28px;
+    pointer-events: none;
+    opacity: .6
+}
+
+.s2 {
+    left: -14px;
+    right: auto;
+    top: 45%;
+    bottom: auto
+}
+
+.bit {
+    display: none;
+    position: absolute;
+    z-index: 3;
+    pointer-events: none;
+    background: center/contain no-repeat
+}
+
+body[data-theme=pastel] .bit {
+    display: block
+}
+
+.tape {
+    width: 100px;
+    height: 46px;
+    left: 36%;
+    top: -30px;
+    background-image: url(../img/deco/tape.png)
+}
+
+.clip {
+    width: 44px;
+    height: 64px;
+    left: 66%;
+    top: -36px;
+    background-image: url(../img/deco/clip.png)
+}
+
+.leaf {
+    width: 48px;
+    height: 100px;
+    left: -28px;
+    top: 40%;
+    background-image: url(../img/deco/leaf.png)
+}
+
+.tape2 {
+    width: 64px;
+    height: 54px;
+    left: -30px;
+    bottom: 14%;
+    background-image: url(../img/deco/tape2.png)
+}
+
+body[data-theme=terminal] .spark,
+body[data-theme=brutalist] .spark {
+    opacity: 1
+}
+
+@media(max-width:800px) {
+
+    .status,
+    .spark,
+    .bit {
+        display: none
+    }
+}
+
+.sidebar .profile>div {
+    display: flex;
+    flex-direction: column;
+    min-width: 0
+}
+
+.sidebar .profile .side {
+    display: contents
+}
+
+#hello {
+    order: 1
+}
+
+.side>small:first-child {
+    order: 0
+}
+
+#myemail,
+#changeAvatar {
+    order: 2
+}
+
+#myemail {
+    overflow: hidden;
+    text-overflow: ellipsis
+}
+
+.tag {
+    background: var(--pink);
+    border: 2px solid var(--ink);
+    border-radius: 6px;
+    padding: 4px 14px
+}
+
+.scroll h2 {
+    margin: 4px 0
+}
+
+.scroll>small {
+    font-weight: 700
+}
+
+.hero {
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center
+}
+
+.orbit {
+    position: relative;
+    width: 150px;
+    height: 150px;
+    border: 2px dashed var(--ink);
+    border-radius: 50%;
+    margin-bottom: 14px;
+    background: radial-gradient(var(--soft), transparent 70%)
+}
+
+.orbit b {
+    position: absolute;
+    font-size: 26px
+}
+
+.orbit b:nth-child(1) {
+    top: 14px;
+    left: 65px
+}
+
+.orbit b:nth-child(2) {
+    top: 58px;
+    left: 12px
+}
+
+.orbit b:nth-child(3) {
+    top: 72px;
+    right: 16px
+}
+
+.orbit b:nth-child(4) {
+    bottom: 14px;
+    left: 40px
+}
+
+.count {
+    float: right;
+    border: 2px solid var(--ink);
+    border-radius: 6px;
+    padding: 2px 10px;
+    font-size: 12px;
+    font-weight: 700
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 12px;
+    margin-top: 14px
+}
+
+.person {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    text-align: center;
+    border: 2px solid var(--ink);
+    border-radius: 12px;
+    padding: 12px;
+    background: var(--soft);
+    overflow-wrap: anywhere
+}
+
+.person img {
+    width: 64px;
+    height: 64px;
+    border: 2px solid var(--ink);
+    border-radius: 10px
+}
+
+.person button {
+    font-size: 12px;
+    margin-top: auto
+}
+
+.filters {
+    display: flex;
+    gap: 8px;
+    margin: 8px 0 14px
+}
+
+figure {
+    margin: 0;
+    border: 2px solid var(--ink);
+    border-radius: 10px;
+    padding: 6px 6px 8px;
+    background: var(--card);
+    font-size: 11px;
+    text-align: center
+}
+
+#gallery figure img {
+    cursor: pointer;
+    border-radius: 6px
+}
+
+#viewer img {
+    display: block;
+    max-width: 80vw;
+    max-height: 70vh
+}
+
+#viewer a {
+    color: var(--ink);
+    font-weight: 700;
+    margin-right: 12px
+}
+
+.sticker p,
+.sticker p~.mini:not(.more) {
+    display: none
+}
+
+.sticker .shared {
+    border: 0;
+    max-width: 150px;
+    cursor: pointer
+}
+
+#stickers {
+    grid-template-columns: repeat(auto-fill, minmax(105px, 1fr))
+}
+
+#stickers button {
+    background: var(--card);
+    padding: 6px
+}
+
+#stickers img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: contain
+}
+
+.filters {
+    flex-wrap: wrap
+}
+
+#stickerSearch {
+    width: 100%
+}
+
+#forgotBox {
+    width: min(360px, 92vw)
+}
+
+#forgotBox input {
+    display: block;
+    width: 100%
+}
+
+.left {
+    overflow-y: auto
+}
+
+.left>* {
+    flex-shrink: 0
+}
+
+.left>.friends {
+    flex: 1 0 180px
+}
+
+.sidebar .box.grow {
+    flex: 1 0 210px;
+    overflow: hidden
+}
+
+.box.grow input {
+    flex: none
+}
+
+.box.grow ul {
+    flex: 1;
+    min-height: 0;
+    overflow: auto
+}
+
+#messages:empty {
+    background: none
+}
+
+#messages:empty::before {
+    content: '';
+    flex: 1;
+    background: url(../img/deco/empty.png) center/min(380px, 70%) no-repeat;
+    opacity: .3;
+    -webkit-mask-image: radial-gradient(closest-side, #000 40%, transparent);
+    mask-image: radial-gradient(closest-side, #000 40%, transparent)
+}
+
+body[data-theme=paper] #messages:empty::before {
+    filter: sepia(1) saturate(.8)
+}
+
+body[data-theme=pastel] #messages:empty::before {
+    filter: hue-rotate(275deg) saturate(.8)
+}
+
+body[data-theme=midnight] #messages:empty::before {
+    filter: hue-rotate(285deg) brightness(1.2);
+    opacity: .4
+}
+
+body[data-theme=terminal] #messages:empty::before {
+    filter: grayscale(1) sepia(1) hue-rotate(70deg) saturate(4);
+    opacity: .3
+}
+
+body[data-theme=brutalist] #messages:empty::before {
+    filter: grayscale(1) contrast(1.4);
+    opacity: .25
+}
+
+/* roomy left column: the page scrolls on short screens instead of squeezing */
+.page {
+    height: max(calc(100vh - 215px), 680px)
+}
+
+.left {
+    gap: 14px
+}
+
+.sidebar .meta {
+    display: none
+}
+
+.sidebar .left {
+    padding-top: 34px
+}
+
+.sidebar #editProfile {
+    display: none
+}
+
+.sidebar .profile {
+    flex-wrap: nowrap;
+    gap: 12px;
+    padding: 12px
+}
+
+.sidebar .profile>div {
+    flex: 1;
+    gap: 3px
+}
+
+.sidebar #changeAvatar {
+    align-self: flex-start;
+    padding: 4px 10px;
+    margin-top: 4px;
+    font-size: 11px
+}
+
+.sidebar .box.grow {
+    flex: 1 0 230px;
+    padding: 12px
+}
+
+.box.grow h3 {
+    display: flex;
+    justify-content: space-between
+}
+
+.box.grow li button {
+    padding: 8px 4px
+}
+
+#moodForm {
+    padding: 12px
+}
+
+#moodForm h3 {
+    display: flex;
+    justify-content: space-between;
+    align-items: center
+}
+
+#moodForm h3 button {
+    padding: 0 9px
+}
+
+#moodForm input {
+    margin: 8px 0
+}
+
+#moodForm>button {
+    width: 100%
+}
+
+.tools {
+    padding: 8px
+}
+
+@media(max-width:800px) {
+    .page {
+        height: auto
+    }
+
+    .right {
+        height: 75vh
+    }
+}

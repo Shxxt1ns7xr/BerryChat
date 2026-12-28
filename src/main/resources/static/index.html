@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>BerryChat</title>
+   <link rel="icon" type="png" href="/img/berrychat_emoji.png">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Space+Mono:wght@700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+  <div class="window">
+    <div class="browser"><span class="dots"><i></i><i></i><i></i></span><span class="tabname">♥ berryverylove.com</span>
+      <div class="url">← → ⟳ <span>https://www.berryverylove.com/chat... ♡♡♡</span></div>
+    </div>
+    <main class="card">
+      <section class="art">
+        <div class="frame"><img src="img/penguin.png" alt="Pixel penguin"></div>
+        <h2>BERRYCHAT</h2>
+        <p>Find your people among the stars.</p>
+        <p>✿ ♡ ✦ ☾ ✦</p>
+      </section>
+      <section id="auth">
+        <h1 id="title">Welcome back</h1>
+        <div class="tabs"><button type="button" id="tabLogin" class="on">LOG IN</button><button type="button"
+            id="tabReg">CREATE ACCOUNT</button></div>
+        <form id="form">
+          <label id="userRow" hidden>USERNAME<input id="username" placeholder="your_star_name"></label>
+          <label>EMAIL ADDRESS<input id="email" type="email" required></label>
+          <label>PASSWORD<input id="password" type="password" required minlength="8" maxlength="72"></label>
+          <a href="#" id="forgot">Forgot your password?</a><button class="primary">ENTER BERRYCHAT ♡</button>
+        </form>
+        <p id="msg" role="alert"></p><small>Your password stays private and is stored only as a secure hash.</small>
+      </section>
+      <section id="home" hidden>
+        <b class="f f1"></b><b class="f f2"></b><b class="f f3"></b><b class="f f4"></b>
+        <div class="page left">
+          <div class="meta">SIGNED IN AS <span id="who"></span></div>
+          <div class="box profile"><button id="editProfile" title="Edit profile">✎</button><img id="myav" alt="">
+            <div>
+              <div class="side"><small>MY BERRYCHAT ID</small><small id="myemail"></small><button id="changeAvatar">○
+                  CHANGE AVATAR</button></div><b id="hello"></b>
+              <p class="mood">TODAY IS.. ♫ <span id="mood"></span></p>
+              <p class="folders"><i></i><i></i><i></i></p>
+            </div>
+          </div>
+          <div class="box friends">
+            <h3>CHATS &amp; FRIENDS</h3><input id="search" placeholder="⌕ Search">
+            <ul id="results"></ul>
+            <ul id="list"></ul>
+          </div>
+          <div class="box side grow">
+            <h3>MY FRIENDS <span id="fcount">00</span></h3><input id="fsearch" placeholder="⌕ Search friends...">
+            <ul id="myfriends"></ul><button id="findPeople">+ FIND PEOPLE</button>
+          </div>
+          <form class="box side" id="moodForm">
+            <h3>MY MOOD <button title="Save mood" aria-label="Save mood">✓</button></h3><input id="moodInput"
+              maxlength="40" required aria-label="My mood"><button type="button" id="editMine">EDIT MY PROFILE</button>
+          </form>
+          <div class="box tools"><button id="bell">🔔 Off</button><button id="theme" title="Change theme">🎨
+              Theme</button></div>
+        </div>
+        <div class="rings"><i></i><i></i></div>
+        <div class="page right">
+          <div class="meta end">berryverylove.com/chat</div>
+          <div class="box panel" id="chatPanel" data-view="chat">
+            <div class="head">
+              <div>
+                <h3 id="with">Pick a chat to start</h3><small id="state"></small>
+              </div><span><button id="find">⌕</button></span>
+            </div>
+            <input id="filter" placeholder="Search this chat" hidden>
+            <div id="emojis" hidden></div>
+            <div id="messages" aria-live="polite"></div><small id="typing"></small>
+            <div id="editbar" hidden>Editing message <button type="button" id="stopEdit">✕</button></div>
+            <form id="send" hidden><input type="file" id="file" hidden><button type="button" id="attach"
+                aria-label="Attach file">⊕</button><button type="button" id="smile">☺</button><button type="button"
+                id="openStickers" aria-label="Stickers">✿</button><button type="button" id="photo"
+                aria-label="Send photo">▣</button><input id="text" maxlength="2000" placeholder="Type a message... ♡"
+                autocomplete="off" required><button class="primary">SEND ♡</button></form>
+          </div>
+          <div class="box panel" data-view="home" hidden>
+            <div class="head">
+              <h3 class="tag">HOME</h3>
+            </div>
+            <div class="scroll">
+              <div class="hero">
+                <div class="orbit"><b>✦</b><b>✿</b><b>✧</b><b>☾</b></div><small>WELCOME TO BERRYCHAT</small>
+                <h2>Your universe is yours.</h2>
+                <p id="summary"></p><button class="primary" id="explore">EXPLORE BERRYCHAT ✦</button>
+              </div>
+            </div>
+          </div>
+          <div class="box panel" data-view="friends" hidden>
+            <div class="head">
+              <h3 class="tag">EXPLORE PEOPLE</h3>
+            </div>
+            <div class="scroll"><small>MEET PEOPLE</small>
+              <h2>Explore BerryChat</h2>
+              <p>Registered members, sorted alphabetically.<span class="count" id="total"></span></p><input id="people"
+                placeholder="⌕ Search by username...">
+              <div id="found" class="cards"></div>
+            </div>
+          </div>
+          <div class="box panel" data-view="photo" hidden>
+            <div class="head">
+              <h3 class="tag">PHOTOS</h3>
+            </div>
+            <div class="scroll"><small>SHARED MEMORIES</small>
+              <h2>Your photo album</h2>
+              <div class="filters"><button data-filter="all" class="on">ALL</button><button
+                  data-filter="sent">SENT</button><button data-filter="received">RECEIVED</button></div>
+              <p id="noPhotos">No photos here yet ♡</p>
+              <div id="gallery"></div>
+            </div>
+          </div>
+          <div class="box panel" data-view="stickers" hidden>
+            <div class="head">
+              <h3>+ STICKER LIBRARY</h3><button id="closeStickers">✕</button>
+            </div>
+            <div class="scroll">
+              <h2>Your sticker collection.</h2>
+              <p id="stickerNote" role="status"></p><button id="choosePic">CHOOSE PROFILE PIC</button>
+              <div id="packs" class="filters"></div><input id="stickerSearch" placeholder="⌕ Search...">
+              <div id="stickers" class="cards"></div>
+            </div>
+          </div>
+          <div class="box panel settings" id="settings" data-view="settings" hidden>
+            <div class="head">
+              <h3>+ MY SETTINGS / ACCOUNT OPTIONS</h3><button id="closeSet">✕</button>
+            </div>
+            <div class="body">
+              <h3>PROFILE DETAILS</h3>
+              <form id="profileForm"><label>USERNAME<input id="pName" required></label><label>EMAIL ADDRESS<input
+                    id="pEmail" type="email" required></label><label>MOOD STATUS<input id="pMood" maxlength="40"
+                    required></label>
+                <div id="avatars"></div><button class="primary">SAVE PROFILE</button>
+              </form>
+              <form id="passForm">
+                <h3>CHANGE PASSWORD</h3><label>CURRENT<input id="curPass" type="password" required></label><label>NEW
+                  (8+ CHARACTERS)<input id="newPass" type="password" minlength="8" maxlength="72"
+                    required></label><button class="primary">CHANGE PASSWORD</button>
+              </form>
+              <p id="setMsg" role="status"></p><button id="askLogout">LOG OUT</button>
+              <div class="box">
+                <h3>☾ ACCOUNT MANAGEMENT</h3>
+                <p>Deleting your account permanently removes your profile and your chats, for both people. This cannot
+                  be undone.</p><button class="primary" id="askDelete">DELETE MY ACCOUNT</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <footer class="status"><span>■ BERRYCHAT ACCOUNT: <span id="conn">CONNECTING</span></span><span>✦ MADE OF PIXELS
+            &amp; LITTLE DREAMS ✦</span><span>MEMBERS: <span id="mcount">00</span></span></footer>
+        <b class="spark s1">✦</b><b class="spark s2">✧</b><i class="bit tape"></i><i class="bit clip"></i><i
+          class="bit leaf"></i><i class="bit tape2"></i>
+        <nav><button id="navHome">HOME</button><button id="navChat" class="on">CHAT</button><button
+            id="navFriends">FRIENDS</button><button id="navPhoto">PHOTO</button><button
+            id="navSettings">SETTINGS</button></nav>
+        <dialog id="del">
+          <h3>+ DELETE ACCOUNT?</h3>
+          <p>This is permanent. Your account, chats and messages will be erased.</p>
+          <form id="delForm"><label>PASSWORD<input id="delPass" type="password" required></label>
+            <p id="delMsg" role="alert"></p><button type="button" id="delCancel">CANCEL</button><button
+              class="primary">DELETE FOREVER</button>
+          </form>
+        </dialog>
+        <div id="menu" hidden></div>
+        <dialog id="viewer"><img id="big" alt="">
+          <p id="caption"></p><a id="save">DOWNLOAD</a><button id="closeBig">CLOSE</button>
+        </dialog>
+        <dialog id="confirm">
+          <h3>+ LOG OUT?</h3>
+          <p>Are you sure you want to log out?</p><button id="cancel">CANCEL</button><button class="primary"
+            id="logout">LOG OUT</button>
+        </dialog>
+      </section>
+    </main>
+  </div>
+  <dialog id="forgotBox">
+    <h3>+ RESET PASSWORD</h3>
+    <form id="forgotForm"><label>EMAIL ADDRESS<input id="fEmail" type="email" required></label><button
+        class="primary">SEND CODE</button></form>
+    <form id="resetForm" hidden><label>8-DIGIT CODE<input id="fCode" inputmode="numeric" maxlength="8"
+          required></label><label>NEW PASSWORD<input id="fPass" type="password" minlength="8" maxlength="72"
+          required></label><button class="primary">SET NEW PASSWORD</button></form>
+    <p id="fMsg" role="status"></p><button type="button" id="fClose">CLOSE</button>
+  </dialog>
+  <script src="https://cdn.jsdelivr.net/npm/@stomp/stompjs@7.0.0/bundles/stomp.umd.min.js"></script>
+  <script src="js/chat.js"></script>
+  <script src="js/extra.js"></script>
+  <script src="js/profile.js"></script>
+  <script src="js/stickers.js"></script>
+  <script src="js/app.js"></script>
+</body>
+
+</html>
