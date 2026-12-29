@@ -1,38 +1,29 @@
 package com.berrychat.chat.service;
 
+import com.berrychat.chat.entity.Attachment;
+import com.berrychat.chat.repository.AttachmentRepository;
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.nio.file.*;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.support.*;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
 
+// Files live in the database, so they survive restarts and redeploys.
 @Component
 public class FileStore {
-    private final Path root = Path.of("uploads").toAbsolutePath();
-
-    public Path path(String name) { return root.resolve(name); }
+    private final AttachmentRepository files;
+    public FileStore(AttachmentRepository files) { this.files = files; }
 
     public String save(MultipartFile file) {
-        String name = UUID.randomUUID().toString();
-        try {
-            Files.createDirectories(root);
-            file.transferTo(path(name));
-        } catch (IOException e) { throw new UncheckedIOException(e); }
-        return name;
+        String id = UUID.randomUUID().toString();
+        try { files.save(new Attachment(id, file.getBytes())); return id; }
+        catch (IOException e) { throw new UncheckedIOException(e); }
     }
-
-    /** Removes files only once the database change has really committed. */
-    public void deleteAfterCommit(List<String> names) {
-        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
-            @Override public void afterCommit() { names.forEach(FileStore.this::delete); }
-        });
+    public byte[] read(String id) {
+        return files.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "File is no longer available")).getData();
     }
-
-    private void delete(String name) {
-        try { Files.deleteIfExists(path(name)); }
-        catch (IOException e) { System.err.println("Could not delete upload " + name); }
-    }
+    public void delete(List<String> ids) { files.deleteAllById(ids); }
 }

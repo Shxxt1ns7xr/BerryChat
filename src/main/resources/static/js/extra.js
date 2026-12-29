@@ -30,7 +30,7 @@ $('navHome').onclick = async () => {
     $('summary').textContent = unread ? 'You have ' + unread + ' unread messages.' : 'Select a conversation or find new people in Explore.';
   } catch (err) { fail(err); }
 };
-$('navChat').onclick = () => { view('chat'); if (current) mark(current, true); };
+$('navChat').onclick = () => { view('chat'); $('home').classList.remove('talking'); if (current) mark(current, true); };
 
 function personCard(u, chat) {
   const card = el('div', { className: 'person' });
@@ -101,7 +101,7 @@ let alerts = false;
 $('bell').onclick = async () => {
   if (!('Notification' in window)) return;
   alerts = !alerts && await Notification.requestPermission() === 'granted';
-  $('bell').textContent = alerts ? '🔔 On' : '🔔 Off';
+  $('bell').textContent = alerts ? ' On' : ' Off';
 };
 function notify(m) {
   if (alerts && document.hidden) new Notification('BerryChat', { body: m.file && m.text === 'sticker.png' ? 'Sent a sticker' : m.text });

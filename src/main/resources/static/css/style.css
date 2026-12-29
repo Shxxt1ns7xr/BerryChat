@@ -1578,3 +1578,281 @@ body[data-theme=brutalist] #messages:empty::before {
         height: 75vh
     }
 }
+
+.tick {
+    display: block;
+    text-align: right
+}
+
+.tick.read {
+    color: #1e88e5;
+    font-weight: 700
+}
+
+.quote {
+    font-size: 11px;
+    opacity: .8;
+    border-left: 4px solid var(--ink);
+    padding: 2px 8px;
+    margin: 2px 6px;
+    max-width: 220px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    cursor: pointer
+}
+
+.reactions {
+    display: inline-block;
+    border: 2px solid var(--ink);
+    border-radius: 12px;
+    background: var(--card);
+    padding: 0 6px;
+    margin-left: 6px
+}
+
+#menu div {
+    display: flex
+}
+
+body[data-theme=paper] #messages:empty::before {
+    background-image: url(../img/stickers/coffee.png);
+    filter: none;
+    opacity: .35;
+    -webkit-mask-image: none;
+    mask-image: none;
+    background-size: min(200px, 50%)
+}
+
+body[data-theme=pastel] #messages:empty::before {
+    background-image: url(../img/stickers/cake.png);
+    filter: none;
+    opacity: .35;
+    -webkit-mask-image: none;
+    mask-image: none;
+    background-size: min(200px, 50%)
+}
+
+body[data-theme=midnight] #messages:empty::before {
+    background-image: url(../img/deco/moon.svg);
+    filter: none;
+    opacity: .35;
+    -webkit-mask-image: none;
+    mask-image: none;
+    background-size: min(200px, 50%)
+}
+
+body[data-theme=terminal] #messages:empty::before {
+    background-image: url(../img/deco/prompt.svg);
+    filter: none;
+    opacity: .35;
+    -webkit-mask-image: none;
+    mask-image: none;
+    background-size: min(200px, 50%)
+}
+
+body[data-theme=brutalist] #messages:empty::before {
+    background-image: url(../img/deco/brutalist4.png);
+    filter: none;
+    opacity: .35;
+    -webkit-mask-image: none;
+    mask-image: none;
+    background-size: min(200px, 50%)
+}
+
+@media(max-width:700px) {
+    body {
+        padding: 0;
+        display: block
+    }
+
+    .window {
+        border: 0;
+        border-radius: 0;
+        min-height: 100dvh
+    }
+
+    .window .browser,
+    #home::before,
+    .rings,
+    .f,
+    .status:is(footer),
+    .spark,
+    .bit,
+    .meta,
+    .left .profile,
+    .left .side {
+        display: none !important
+    }
+
+    .card {
+        margin: 10px auto
+    }
+
+    .card>.art {
+        display: none
+    }
+
+    .card>section {
+        padding: 20px
+    }
+
+    .card.chatting {
+        margin: 0;
+        padding: 6px 6px 64px
+    }
+
+    .card>#home {
+        display: block
+    }
+
+    .page {
+        width: 100%;
+        margin: 0;
+        height: calc(100dvh - 72px);
+        min-height: 0;
+        padding: 6px;
+        border-width: 4px;
+        outline: 0
+    }
+
+    .right {
+        display: none
+    }
+
+    #home.talking .left,
+    #home.sidebar .left {
+        display: none
+    }
+
+    #home.talking .right,
+    #home.sidebar .right {
+        display: flex
+    }
+
+    nav {
+        position: fixed;
+        z-index: 10;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: auto;
+        flex-direction: row;
+        gap: 4px;
+        padding: 6px;
+        background: var(--paper);
+        border-top: 2px solid var(--ink)
+    }
+
+    nav button {
+        flex: 1;
+        min-width: 0;
+        font-size: 11px;
+        padding: 10px 0;
+        border-radius: 8px
+    }
+
+    .row {
+        max-width: 95%
+    }
+
+    .more {
+        visibility: visible
+    }
+
+    #send {
+        flex-wrap: wrap
+    }
+
+    #send input {
+        order: -1;
+        flex: 1 0 100%
+    }
+
+    #send .primary {
+        margin-left: auto
+    }
+
+    .settings .body {
+        display: block
+    }
+}
+
+#groupBox {
+    width: min(360px, 92vw);
+    max-height: 80vh
+}
+
+#groupBox input:not([type=checkbox]) {
+    width: 100%
+}
+
+#groupBox button {
+    margin: 4px 6px 0 0
+}
+
+.friends>button {
+    flex: none
+}
+
+#send .primary {
+    font-size: 0;
+    min-width: 46px;
+    min-height: 44px;
+    background: var(--card) url(../img/icon-send.png) center/30px no-repeat
+}
+
+#attach {
+    font-size: 0;
+    min-width: 46px;
+    min-height: 44px;
+    background: var(--card) url(../img/icon-attach.png) center/30px no-repeat
+}
+
+#smile {
+    font-size: 0;
+    min-width: 46px;
+    min-height: 44px;
+    background: var(--card) url(../img/icon-emoji.png) center/30px no-repeat
+}
+
+#openStickers {
+    font-size: 0;
+    min-width: 46px;
+    min-height: 44px;
+    background: var(--card) url(../img/icon-sticker.png) center/30px no-repeat
+}
+
+#find {
+    font-size: 0;
+    min-width: 46px;
+    min-height: 44px;
+    background: var(--card) url(../img/icon-search.png) center/30px no-repeat
+}
+
+#photo {
+    min-width: 46px
+}
+
+#bell::before,
+#navSettings::before {
+    content: "";
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    vertical-align: middle;
+    background: url(../img/icon-bell.png) center/contain no-repeat
+}
+
+#navSettings::before {
+    background-image: url(../img/icon-settings.png);
+    width: 14px;
+    height: 14px
+}
+
+#navSettings::before {
+    display: block;
+    margin: 0 auto 2px;
+    width: 22px;
+    height: 22px
+}

@@ -9,6 +9,7 @@ public interface MessageReadStatusRepository extends JpaRepository<MessageReadSt
     List<MessageReadStatus> findByUserIdAndMessageConversationIdAndDeliveredAtIsNull(Long userId, Long conversationId);
     List<MessageReadStatus> findByUserIdAndMessageConversationIdAndReadAtIsNull(Long userId, Long conversationId);
     long countByUserIdAndMessageConversationIdAndReadAtIsNull(Long userId, Long conversationId);
+    void deleteByUserId(Long userId);
     void deleteByMessageId(Long messageId);
     void deleteByMessageConversationId(Long conversationId);
 }

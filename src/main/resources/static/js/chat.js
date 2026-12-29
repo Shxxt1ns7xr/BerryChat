@@ -21,14 +21,20 @@ function item(label, onClick, face, at, unread) {
 }
 async function loadList() {
   const chats = await authed('/conversations');
+  countMembers();
   const two = n => String(n).padStart(2, '0');
+  const unread = chats.reduce((sum, c) => sum + c.unread, 0);
+  document.title = unread ? '(' + unread + ') BerryChat' : 'BerryChat';
   $('fcount').textContent = two(chats.length);
-  $('myfriends').replaceChildren(...chats.map(f => item('@' + f.username, () => openChat(f).catch(fail), f.avatar)));
+  $('myfriends').replaceChildren(...chats.filter(c => !c.group).map(f => item('@' + f.username, () => openChat(f).catch(fail), f.avatar)));
+  return chats;
+}
+function countMembers() {
   authed('/members').then(n => { $('mcount').textContent = two(n); }).catch(fail);
   chats.sort((a, b) => (b.lastAt || '').localeCompare(a.lastAt || ''));
   $('list').replaceChildren(...chats.map(c => item(c.username, () => openChat(c).catch(fail), c.avatar, c.lastAt, c.unread)));
 }
-let editing, typedAt = 0, typingTimer;
+let openGroup, replying, audio, editing, typedAt = 0, typingTimer;
 async function fileBlob(id) {
   const res = await fetch('/api/messages/' + id + '/file', { headers: { Authorization: 'Bearer ' + sessionStorage.getItem('token') } });
   if (!res.ok) throw new Error('Could not load the file');
@@ -51,6 +57,30 @@ async function loadOlder(button) {
   if (older.length < 50) button.remove();
 }
 
+function ticks(label, status) {
+  label.textContent = status === 'sent' ? '✓' : '✓✓';
+  label.className = 'tick ' + status;
+  label.title = status;
+}
+document.addEventListener('pointerdown', () => { audio ||= new AudioContext(); audio.resume(); });
+function ring() {
+  if (!audio) return;
+  [880, 1320].forEach((pitch, i) => {
+    const tone = audio.createOscillator(), volume = audio.createGain(), at = audio.currentTime + i * 0.13;
+    tone.frequency.value = pitch;
+    volume.gain.setValueAtTime(0.15, at);
+    volume.gain.exponentialRampToValueAtTime(0.001, at + 0.25);
+    tone.connect(volume).connect(audio.destination);
+    tone.start(at);
+    tone.stop(at + 0.25);
+  });
+}
+function setBar(label) {
+  $('editbar').firstChild.textContent = label + ' ';
+  $('editbar').hidden = false;
+  $('text').focus();
+}
+
 function addMessage(m, prepend) {
   if (m.conversationId !== current) return;
   const old = document.getElementById('m' + m.id);
@@ -60,10 +90,14 @@ function addMessage(m, prepend) {
   const name = document.createElement('small'), text = document.createElement('p'), time = document.createElement('time');
   div.id = 'm' + m.id;
   div.className = 'row' + (mine ? ' mine' : '');
-  name.textContent = mine ? me.username : partner;
+  name.textContent = mine ? me.username : m.senderName;
   text.textContent = m.text;
   time.textContent = new Date(m.createdAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) + (m.edited ? ' · edited' : '');
   body.append(name, text, time);
+  if (m.replyTo) body.insertBefore(Object.assign(document.createElement('div'), { className: 'quote', textContent: m.replyText,
+    onclick: () => document.getElementById('m' + m.replyTo)?.scrollIntoView({ block: 'center' }) }), text);
+  const reacted = Object.values(m.reactions || {});
+  if (reacted.length) body.append(Object.assign(document.createElement('span'), { className: 'reactions', textContent: reacted.join(' ') }));
   if (m.file) {
     if (m.fileType.startsWith('image/')) {
       const img = Object.assign(document.createElement('img'), { className: 'shared', alt: m.text });
@@ -83,9 +117,11 @@ function addMessage(m, prepend) {
   more.classList.add('more');
   text.after(more);
   if (mine) {
-    body.append(Object.assign(document.createElement('small'), { className: 'status', textContent: m.status }));
+    const tick = document.createElement('small');
+    ticks(tick, m.status);
+    body.append(tick);
   }
-  div.append(pic(mine ? me.avatar : partnerAvatar), body);
+  div.append(pic(mine ? me.avatar : m.senderAvatar), body);
   if (old) old.replaceWith(div);
   else if (prepend) {
     const top = $('messages').querySelector('.row');
@@ -97,6 +133,7 @@ function addMessage(m, prepend) {
 }
 async function presence() {
   const ids = await authed('/presence');
+  if (current && openGroup.group) { $('state').textContent = openGroup.mood; return; }
   const open = current && partnerId;
   $('state').textContent = open ? (ids.includes(partnerId) ? '● ' + partner + ' is online · ' + partnerMood : partner + ' is offline') : 'Connected';
 }
@@ -109,7 +146,7 @@ async function upload(file) {
     headers: { Authorization: 'Bearer ' + sessionStorage.getItem('token') } });
 }
 function stopEdit() {
-  editing = null;
+  editing = replying = null;
   $('editbar').hidden = true;
   $('text').value = '';
 }
@@ -120,23 +157,34 @@ function openMenu(m, x, y) {
 );
   if (!(m.file && m.text === 'sticker.png')) menu.append(option('Copy', () => navigator.clipboard.writeText(m.text).catch(fail)));
   if (mine && !m.file && Date.now() - new Date(m.createdAt) < 15 * 60 * 1000) menu.append(option('Edit', () => {
+    stopEdit();
     editing = m.id;
-    $('editbar').hidden = false;
     $('text').value = m.text;
-    $('text').focus();
+    setBar('Editing message');
   }));
   if (mine) menu.append(option('Delete for everyone', () => authed('/messages/' + m.id, { method: 'DELETE' }).catch(fail)));
+  const emojis = document.createElement('div');
+  emojis.append(...['❤️', '😂', '😮', '😢', '👍'].map(emoji => option(emoji, () =>
+    authed('/messages/' + m.id + '/reaction', { method: 'PUT', body: JSON.stringify({ emoji }) }).catch(fail))));
+  menu.prepend(emojis, option('Reply', () => {
+    stopEdit();
+    replying = m.id;
+    setBar('Replying to: ' + m.text.slice(0, 40));
+  }));
   menu.hidden = false;
   menu.style.left = Math.min(x, innerWidth - 200) + 'px';
-  menu.style.top = Math.min(y, innerHeight - 180) + 'px';
+  menu.style.top = Math.max(8, Math.min(y, innerHeight - 290)) + 'px';
 }
 document.addEventListener('click', e => { if (!e.target.closest('#menu')) document.getElementById('menu').hidden = true; });
 
 async function openChat(c) {
   view('chat');
+  $('home').classList.add('talking');
   stopEdit();
   current = c.id;
   partnerId = c.userId;
+  $('groupInfo').hidden = !c.group;
+  openGroup = c;
   partnerAvatar = c.avatar;
   partnerMood = c.mood;
   editing = null;
@@ -169,30 +217,34 @@ function startChat(user) {
       $('conn').textContent = 'CONNECTED';
       client.subscribe('/user/queue/messages', frame => {
         const m = JSON.parse(frame.body);
+        const fresh = !m.deleted && m.senderId !== me.id && m.status === 'sent' && !m.edited && !Object.keys(m.reactions || {}).length;
         addMessage(m);
-        if (!m.deleted && m.senderId !== me.id) { seen(m.conversationId); notify(m); }
+        if (!m.deleted && m.senderId !== me.id) seen(m.conversationId);
+        if (fresh) { ring(); notify(m); }
         loadList().catch(fail);
       });
       client.subscribe('/user/queue/receipts', frame => {
         const r = JSON.parse(frame.body);
-        r.ids.forEach(id => {
-          const label = document.querySelector('#m' + id + ' .status');
-          if (label && label.textContent !== 'read') label.textContent = r.status;
+        Object.entries(r.statuses).forEach(([id, status]) => {
+          const label = document.querySelector('#m' + id + ' .tick');
+          if (label && !label.classList.contains('read')) ticks(label, status);
         });
       });
       authed('/conversations').then(chats => chats.forEach(c => seen(c.id))).catch(fail);
       client.subscribe('/user/queue/typing', frame => {
         if (JSON.parse(frame.body).conversationId !== current) return;
-        $('typing').textContent = partner + ' is typing...';
+        $('typing').textContent = (openGroup.group ? 'Someone' : partner) + ' is typing...';
         clearTimeout(typingTimer);
         typingTimer = setTimeout(() => { $('typing').textContent = ''; }, 2500);
       });
-      client.subscribe('/user/queue/events', () => {
-        current = null;
-        $('send').hidden = true;
-        $('messages').replaceChildren();
-        $('with').textContent = 'Pick a chat to start';
-        loadList().catch(fail);
+      client.subscribe('/user/queue/events', async () => {
+        const chats = await loadList();
+        if (current && !chats.some(c => c.id === current)) {
+          current = null;
+          $('send').hidden = true;
+          $('messages').replaceChildren();
+          $('with').textContent = 'Pick a chat to start';
+        }
       });
       loadList().catch(fail);
     },
@@ -232,7 +284,8 @@ function startChat(user) {
     if (editing) {
       authed('/messages/' + editing, { method: 'PUT', body: JSON.stringify({ text }) }).catch(fail);
       stopEdit();
-    } else client.publish({ destination: '/app/chat.send', body: JSON.stringify({ conversationId: current, text }) });
+    } else client.publish({ destination: '/app/chat.send', body: JSON.stringify({ conversationId: current, text, replyTo: replying }) });
+    stopEdit();
     $('text').value = '';
   };
 }

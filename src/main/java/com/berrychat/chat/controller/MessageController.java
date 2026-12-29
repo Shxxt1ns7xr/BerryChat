@@ -5,7 +5,6 @@ import com.berrychat.chat.service.ChatService;
 import jakarta.validation.Valid;
 import java.security.Principal;
 import java.util.List;
-import org.springframework.core.io.FileSystemResource;
 import org.springframework.http.*;
 import org.springframework.messaging.handler.annotation.MessageMapping;
 import org.springframework.messaging.handler.annotation.Payload;
@@ -31,11 +30,11 @@ public class MessageController {
     }
 
     @GetMapping("/api/messages/{id}/file")
-    public ResponseEntity<FileSystemResource> download(@PathVariable("id") Long id, Principal p) {
+    public ResponseEntity<byte[]> download(@PathVariable("id") Long id, Principal p) {
         Download d = chat.download(user(p), id);
         return ResponseEntity.ok().contentType(MediaType.parseMediaType(d.type()))
             .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment().filename(d.name(), java.nio.charset.StandardCharsets.UTF_8).build().toString())
-            .body(new FileSystemResource(d.path()));
+            .body(d.data());
     }
 
     @PutMapping("/api/messages/{id}")
@@ -49,7 +48,7 @@ public class MessageController {
     @PostMapping("/api/conversations/{id}/receipts")
     public void receipts(@PathVariable("id") Long id, @RequestParam("read") boolean read, Principal p) {
         Receipt receipt = chat.mark(user(p), id, read);
-        if (!receipt.ids().isEmpty()) chat.partners(user(p), id)
+        if (!receipt.statuses().isEmpty()) chat.partners(user(p), id)
             .forEach(u -> broker.convertAndSendToUser(u.toString(), "/queue/receipts", receipt));
     }
 
@@ -67,9 +66,34 @@ public class MessageController {
     @GetMapping("/api/photos")
     public List<MessageView> photos(Principal p) { return chat.photos(user(p)); }
 
+    @PutMapping("/api/messages/{id}/reaction")
+    public void react(@PathVariable("id") Long id, @Valid @RequestBody React body, Principal p) {
+        publish(chat.react(user(p), id, body.emoji()));
+    }
+
+    @PostMapping("/api/groups")
+    public void createGroup(@Valid @RequestBody NewGroup g, Principal p) { changed(chat.createGroup(user(p), g)); }
+
+    @GetMapping("/api/groups/{id}/members")
+    public List<UserItem> groupMembers(@PathVariable("id") Long id, Principal p) { return chat.groupMembers(user(p), id); }
+
+    @PostMapping("/api/groups/{id}/members/{userId}")
+    public void addMember(@PathVariable("id") Long id, @PathVariable("userId") Long userId, Principal p) {
+        changed(chat.addMember(user(p), id, userId));
+    }
+
+    @DeleteMapping("/api/groups/{id}/members/{userId}")
+    public void removeMember(@PathVariable("id") Long id, @PathVariable("userId") Long userId, Principal p) {
+        changed(chat.removeMember(user(p), id, userId));
+    }
+
+    private void changed(List<Long> ids) {
+        ids.forEach(u -> broker.convertAndSendToUser(u.toString(), "/queue/events", "chats-changed"));
+    }
+
     @GetMapping("/api/presence")
     public List<Long> presence(Principal p) {
-        return chat.list(user(p)).stream().map(ConversationItem::userId)
+        return chat.list(user(p)).stream().map(ConversationItem::userId).filter(java.util.Objects::nonNull)
             .filter(id -> online.getUser(id.toString()) != null).toList();
     }
 

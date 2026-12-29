@@ -13,6 +13,11 @@ public class Message {
     private String attachment;
     private String attachmentType;
     @Column(nullable = false) private boolean edited;
+    private Long replyTo;
+    @ElementCollection
+    @CollectionTable(name = "message_reactions", joinColumns = @JoinColumn(name = "message_id"))
+    @MapKeyColumn(name = "user_id") @Column(name = "emoji", length = 16)
+    private java.util.Map<Long, String> reactions = new java.util.HashMap<>();
     protected Message() {}
     public Message(Conversation conversation, User sender, String content) {
         this.conversation = conversation; this.sender = sender; this.content = content;
@@ -22,6 +27,9 @@ public class Message {
     public String getAttachment() { return attachment; }
     public String getAttachmentType() { return attachmentType; }
     public boolean isEdited() { return edited; }
+    public void replyTo(Long id) { replyTo = id; }
+    public Long getReplyTo() { return replyTo; }
+    public java.util.Map<Long, String> getReactions() { return reactions; }
     public Long getId() { return id; }
     public Conversation getConversation() { return conversation; }
     public User getSender() { return sender; }

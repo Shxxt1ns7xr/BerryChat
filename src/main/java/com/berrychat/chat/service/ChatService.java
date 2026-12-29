@@ -44,17 +44,81 @@ public class ChatService {
     }
 
     public List<ConversationItem> list(Long me) {
-        return members.findByUserId(me).stream().flatMap(mine ->
-            members.findByConversationId(mine.getConversation().getId()).stream()
-                .filter(m -> !m.getUser().getId().equals(me))
-                .map(m -> chatItem(me, m.getConversation().getId(), m.getUser())))
-            .toList();
+        return members.findByUserId(me).stream().map(mine -> {
+            Conversation c = mine.getConversation();
+            User other = c.getName() != null ? null : members.findByConversationId(c.getId()).stream()
+                .map(ConversationMember::getUser).filter(u -> !u.getId().equals(me)).findFirst().orElse(null);
+            return chatItem(me, c.getId(), other);
+        }).toList();
     }
 
     private ConversationItem chatItem(Long me, Long chatId, User other) {
+        Conversation c = conversations.findById(chatId).orElseThrow();
+        var last = messages.findTopByConversationIdOrderByIdDesc(chatId).map(Message::getCreatedAt).orElse(null);
+        long unread = receipts.countByUserIdAndMessageConversationIdAndReadAtIsNull(me, chatId);
+        if (other == null) return new ConversationItem(chatId, null, c.getName(), 12,
+            members.findByConversationId(chatId).size() + " members", last, unread, true, c.getOwnerId());
         return new ConversationItem(chatId, other.getId(), other.getUsername(), other.getAvatar(), other.getMood(),
-            messages.findTopByConversationIdOrderByIdDesc(chatId).map(Message::getCreatedAt).orElse(null),
-            receipts.countByUserIdAndMessageConversationIdAndReadAtIsNull(me, chatId));
+            last, unread, false, null);
+    }
+
+    public List<Long> createGroup(Long me, NewGroup g) {
+        Conversation c = new Conversation("g:" + java.util.UUID.randomUUID());
+        c.group(g.name().trim(), me);
+        conversations.save(c);
+        var ids = new java.util.LinkedHashSet<Long>(g.memberIds());
+        ids.add(me);
+        ids.forEach(id -> members.save(new ConversationMember(c, user(id))));
+        return List.copyOf(ids);
+    }
+
+    public List<UserItem> groupMembers(Long me, Long chatId) {
+        requireMember(me, chatId);
+        return members.findByConversationId(chatId).stream().map(ConversationMember::getUser)
+            .map(u -> new UserItem(u.getId(), u.getUsername(), u.getAvatar())).toList();
+    }
+
+    public List<Long> addMember(Long me, Long chatId, Long userId) {
+        Conversation c = group(me, chatId);
+        if (!me.equals(c.getOwnerId())) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only the owner can add people");
+        if (!members.existsByConversationIdAndUserId(chatId, userId)) members.save(new ConversationMember(c, user(userId)));
+        return memberIds(chatId);
+    }
+
+    /** The owner can remove anyone; everyone can remove themselves (leave). */
+    public List<Long> removeMember(Long me, Long chatId, Long userId) {
+        Conversation c = group(me, chatId);
+        if (!me.equals(userId) && !me.equals(c.getOwnerId()))
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only the owner can remove people");
+        List<Long> affected = memberIds(chatId);
+        members.findByConversationId(chatId).stream().filter(m -> m.getUser().getId().equals(userId))
+            .forEach(members::delete);
+        receipts.findByUserIdAndMessageConversationIdAndReadAtIsNull(userId, chatId).forEach(receipts::delete);
+        tidyGroup(c, userId);
+        return affected;
+    }
+
+    /** Passes ownership on, or deletes a group that has no members left. */
+    public void tidyGroup(Conversation c, Long gone) {
+        var left = members.findByConversationId(c.getId());
+        if (left.isEmpty()) {
+            var all = messages.findByConversationId(c.getId());
+            files.delete(all.stream().map(Message::getAttachment).filter(java.util.Objects::nonNull).toList());
+            receipts.deleteByMessageConversationId(c.getId());
+            messages.deleteByConversationId(c.getId());
+            conversations.delete(c);
+        } else if (gone.equals(c.getOwnerId())) c.group(c.getName(), left.get(0).getUser().getId());
+    }
+
+    private Conversation group(Long me, Long chatId) {
+        requireMember(me, chatId);
+        Conversation c = conversations.findById(chatId).orElseThrow();
+        if (c.getName() == null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Not a group");
+        return c;
+    }
+
+    private List<Long> memberIds(Long chatId) {
+        return members.findByConversationId(chatId).stream().map(m -> m.getUser().getId()).toList();
     }
 
     public List<MessageView> history(Long me, Long conversationId, Long before) {
@@ -65,7 +129,19 @@ public class ChatService {
     public Delivery send(Long me, Send s) {
         requireMember(me, s.conversationId());
         Message m = messages.save(new Message(conversations.getReferenceById(s.conversationId()), user(me), s.text().trim()));
+        if (s.replyTo() != null) {
+            if (!message(s.replyTo()).getConversation().getId().equals(s.conversationId()))
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Wrong chat");
+            m.replyTo(s.replyTo());
+        }
         track(m);
+        return delivery(m, false);
+    }
+
+    public Delivery react(Long me, Long messageId, String emoji) {
+        Message m = message(messageId);
+        requireMember(me, m.getConversation().getId());
+        if (!m.getReactions().remove(me, emoji)) m.getReactions().put(me, emoji);
         return delivery(m, false);
     }
 
@@ -75,8 +151,8 @@ public class ChatService {
             ? receipts.findByUserIdAndMessageConversationIdAndReadAtIsNull(me, conversationId)
             : receipts.findByUserIdAndMessageConversationIdAndDeliveredAtIsNull(me, conversationId);
         pending.forEach(r -> { if (read) r.read(); else r.delivered(); });
-        return new Receipt(conversationId, pending.stream().map(r -> r.getMessage().getId()).toList(),
-            read ? "read" : "delivered");
+        return new Receipt(conversationId, pending.stream().map(r -> r.getMessage().getId()).distinct()
+            .collect(java.util.stream.Collectors.toMap(id -> id, this::status)));
     }
 
     private void track(Message m) {
@@ -110,7 +186,7 @@ public class ChatService {
         Message m = message(messageId);
         requireMember(me, m.getConversation().getId());
         if (m.getAttachment() == null) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "No file");
-        return new Download(files.path(m.getAttachment()), m.getContent(), m.getAttachmentType());
+        return new Download(files.read(m.getAttachment()), m.getContent(), m.getAttachmentType());
     }
 
     public Delivery edit(Long me, Long messageId, String text) {
@@ -131,7 +207,7 @@ public class ChatService {
     public Delivery remove(Long me, Long messageId) {
         Message m = own(me, messageId);
         Delivery d = delivery(m, true);
-        if (m.getAttachment() != null) files.deleteAfterCommit(List.of(m.getAttachment()));
+        if (m.getAttachment() != null) files.delete(List.of(m.getAttachment()));
         receipts.deleteByMessageId(messageId);
         messages.delete(m);
         return d;
@@ -153,7 +229,7 @@ public class ChatService {
     }
     private Delivery delivery(Message m, boolean deleted) {
         MessageView v = view(m);
-        if (deleted) v = new MessageView(v.id(), v.conversationId(), v.senderId(), "", v.createdAt(), false, false, null, true, null);
+        if (deleted) v = new MessageView(v.id(), v.conversationId(), v.senderId(), "", v.createdAt(), false, false, null, true, null, null, null, null, v.senderName(), v.senderAvatar());
         return new Delivery(v, members.findByConversationId(v.conversationId()).stream().map(x -> x.getUser().getId()).toList());
     }
     private void requireMember(Long me, Long conversationId) {
@@ -165,6 +241,9 @@ public class ChatService {
     }
     private MessageView view(Message m) {
         return new MessageView(m.getId(), m.getConversation().getId(), m.getSender().getId(), m.getContent(), m.getCreatedAt(),
-            m.isEdited(), m.getAttachment() != null, m.getAttachmentType(), false, status(m.getId()));
+            m.isEdited(), m.getAttachment() != null, m.getAttachmentType(), false, status(m.getId()), m.getReplyTo(),
+            m.getReplyTo() == null ? null : messages.findById(m.getReplyTo()).map(Message::getContent).orElse("Deleted message"),
+            new java.util.HashMap<>(m.getReactions()),
+            m.getSender().getUsername(), m.getSender().getAvatar());
     }
 }

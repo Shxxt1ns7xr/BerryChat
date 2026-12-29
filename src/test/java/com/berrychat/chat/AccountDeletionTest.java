@@ -6,7 +6,6 @@ import com.berrychat.chat.dto.ChatDtos.Send;
 import com.berrychat.chat.dto.Dtos.Register;
 import com.berrychat.chat.repository.*;
 import com.berrychat.chat.service.*;
-import java.nio.file.*;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,6 +19,7 @@ class AccountDeletionTest {
     @Autowired ChatService chat;
     @Autowired AccountService accounts;
     @Autowired UserRepository users;
+    @Autowired AttachmentRepository attachments;
     @Autowired ConversationRepository conversations;
     @Autowired ConversationMemberRepository members;
     @Autowired MessageRepository messages;
@@ -33,19 +33,18 @@ class AccountDeletionTest {
     void removesOnlyTheDeletedUsersData() {
         Long a = user("aaa"), b = user("bbb"), c = user("ccc");
         Long ab = chat.open(a, b).id(), bc = chat.open(b, c).id();
-        chat.send(a, new Send(ab, "from a"));
-        chat.send(c, new Send(bc, "keep me"));
-        Path gone = upload(a, ab), kept = upload(c, bc);
-        assertEquals("read", chat.mark(b, ab, true).status());
-
+        chat.send(a, new Send(ab, "from a", null));
+        chat.send(c, new Send(bc, "keep me", null));
+        upload(a, ab);
+        upload(c, bc);
+        assertEquals("read", chat.mark(b, ab, true).statuses().get(ab));
         assertThrows(Exception.class, () -> accounts.delete(a, "wrong-password"));
         assertEquals(3, users.count());
-        assertTrue(Files.exists(gone));
+        assertEquals(2, attachments.count());
 
         accounts.delete(a, "password123");
         assertFalse(users.existsById(a));
-        assertFalse(Files.exists(gone));
-        assertTrue(Files.exists(kept));
+        assertEquals(1, attachments.count());
         assertEquals(2, users.count());
         assertEquals(1, conversations.count());
         assertEquals(2, members.count());
@@ -53,14 +52,28 @@ class AccountDeletionTest {
         assertEquals(2, receipts.count());
 
         accounts.delete(c, "password123");
-        assertFalse(Files.exists(kept));
+        assertEquals(0, attachments.count());
         assertEquals(0, messages.count());
         assertEquals(0, receipts.count());
+
+        // Deleting a group owner removes only the owner's data.
+        Long x = user("xxx"), y = user("yyy"), z = user("zzz");
+        chat.createGroup(x, new com.berrychat.chat.dto.ChatDtos.NewGroup("Cafe", java.util.List.of(y, z)));
+        Long group = chat.list(x).get(0).id();
+        chat.send(x, new Send(group, "from x", null));
+        Long kept = chat.send(y, new Send(group, "from y", null)).message().id();
+        chat.react(x, kept, "👍");
+
+        accounts.delete(x, "password123");
+        assertEquals(1, messages.count());
+        assertEquals(2, members.count());
+        assertTrue(chat.history(z, group, Long.MAX_VALUE).get(0).reactions().isEmpty());
+        assertNotEquals(x, chat.list(y).get(0).ownerId());
     }
 
-    private Path upload(Long sender, Long conversation) {
+    private void upload(Long sender, Long conversation) {
         var file = new MockMultipartFile("file", "note.txt", "text/plain", "hello".getBytes());
         Long id = chat.upload(sender, conversation, file).message().id();
-        return chat.download(sender, id).path();
+        assertNotNull(chat.download(sender, id).data());
     }
 }

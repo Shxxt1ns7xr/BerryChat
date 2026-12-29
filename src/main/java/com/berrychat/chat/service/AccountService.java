@@ -17,6 +17,7 @@ public class AccountService {
     private final MessageRepository messages;
     private final PasswordEncoder passwords;
     @org.springframework.beans.factory.annotation.Autowired private FileStore files;
+    @org.springframework.beans.factory.annotation.Autowired private ChatService chat;
     @org.springframework.beans.factory.annotation.Autowired private MessageReadStatusRepository receipts;
 
     public AccountService(UserRepository users, ConversationRepository conversations,
@@ -31,16 +32,31 @@ public class AccountService {
         User user = users.findById(me).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
         if (!passwords.matches(password, user.getPasswordHash()))
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Wrong password");
-        List<Long> chats = members.findByUserId(me).stream().map(m -> m.getConversation().getId()).toList();
-        List<Long> partners = chats.stream().flatMap(c -> members.findByConversationId(c).stream())
+        var mine = members.findByUserId(me).stream().map(m -> m.getConversation()).toList();
+        List<Long> partners = mine.stream().flatMap(c -> members.findByConversationId(c.getId()).stream())
             .map(m -> m.getUser().getId()).filter(id -> !id.equals(me)).distinct().toList();
-        files.deleteAfterCommit(chats.stream().flatMap(c -> messages.findByConversationId(c).stream())
-            .map(m -> m.getAttachment()).filter(java.util.Objects::nonNull).toList());
-        for (Long c : chats) {
-            receipts.deleteByMessageConversationId(c);
-            messages.deleteByConversationId(c);
-            members.deleteByConversationId(c);
-            conversations.deleteById(c);
+        // One-to-one chats go completely.
+        for (var c : mine) {
+            if (c.getName() != null) continue;
+            files.delete(messages.findByConversationId(c.getId()).stream()
+                .map(m -> m.getAttachment()).filter(java.util.Objects::nonNull).toList());
+            receipts.deleteByMessageConversationId(c.getId());
+            messages.deleteByConversationId(c.getId());
+            members.deleteByConversationId(c.getId());
+            conversations.delete(c);
+        }
+        // In groups (including ones already left) only this user's data goes.
+        messages.findReactedBy(me).forEach(m -> m.getReactions().remove(me));
+        var sent = messages.findBySenderId(me);
+        files.delete(sent.stream().map(m -> m.getAttachment()).filter(java.util.Objects::nonNull).toList());
+        sent.forEach(m -> receipts.deleteByMessageId(m.getId()));
+        messages.deleteAll(sent);
+        receipts.deleteByUserId(me);
+        for (var c : mine) {
+            if (c.getName() == null) continue;
+            members.findByConversationId(c.getId()).stream().filter(m -> m.getUser().getId().equals(me))
+                .forEach(members::delete);
+            chat.tidyGroup(c, me);
         }
         users.delete(user);
         return partners;
