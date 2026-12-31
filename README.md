@@ -23,7 +23,7 @@ The project combines a Java backend, relational database management, and WebSock
 
 ---
 
-## 🛠️ Tech Stack
+## Tech Stack
 
 | Technology | Purpose |
 |---|---|
