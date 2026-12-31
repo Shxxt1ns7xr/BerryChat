@@ -2,7 +2,7 @@ const make = (tag, props = {}) => Object.assign(document.createElement(tag), pro
 const box = make('dialog', { id: 'groupBox' });
 document.body.append(box);
 const newButton = make('button', { type: 'button', textContent: '+ NEW GROUP' });
-$('list').after(newButton);
+$('list').before(newButton);
 const infoButton = make('button', { type: 'button', id: 'groupInfo', textContent: '👥', title: 'Group members', hidden: true });
 $('find').before(infoButton);
 

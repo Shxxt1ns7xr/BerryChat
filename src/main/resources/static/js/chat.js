@@ -19,20 +19,19 @@ function item(label, onClick, face, at, unread) {
   li.append(button);
   return li;
 }
+const two = n => String(n).padStart(2, '0');
 async function loadList() {
   const chats = await authed('/conversations');
-  countMembers();
-  const two = n => String(n).padStart(2, '0');
+  chats.sort((a, b) => (b.lastAt || '').localeCompare(a.lastAt || ''));
+  const row = c => item(c.username, () => openChat(c).catch(fail), c.avatar, c.lastAt, c.unread);
+  $('list').replaceChildren(...chats.map(row));
+  const friends = chats.filter(c => !c.group);
+  $('fcount').textContent = two(friends.length);
+  $('myfriends').replaceChildren(...friends.map(f => item('@' + f.username, () => openChat(f).catch(fail), f.avatar)));
   const unread = chats.reduce((sum, c) => sum + c.unread, 0);
   document.title = unread ? '(' + unread + ') BerryChat' : 'BerryChat';
-  $('fcount').textContent = two(chats.length);
-  $('myfriends').replaceChildren(...chats.filter(c => !c.group).map(f => item('@' + f.username, () => openChat(f).catch(fail), f.avatar)));
-  return chats;
-}
-function countMembers() {
   authed('/members').then(n => { $('mcount').textContent = two(n); }).catch(fail);
-  chats.sort((a, b) => (b.lastAt || '').localeCompare(a.lastAt || ''));
-  $('list').replaceChildren(...chats.map(c => item(c.username, () => openChat(c).catch(fail), c.avatar, c.lastAt, c.unread)));
+  return chats;
 }
 let openGroup, replying, audio, editing, typedAt = 0, typingTimer;
 async function fileBlob(id) {
