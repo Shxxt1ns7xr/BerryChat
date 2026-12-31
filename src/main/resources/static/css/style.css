@@ -1660,7 +1660,28 @@ body[data-theme=brutalist] #messages:empty::before {
     background-size: min(200px, 50%)
 }
 
-@media(max-width:700px) {
+/* fit any screen */
+.row time,li button time{white-space:nowrap}
+#messages,.scroll,#list,#myfriends,.settings .body{scrollbar-width:thin;scrollbar-color:var(--pink) transparent}
+.window{box-shadow:0 14px 40px #0002}
+button{transition:transform .12s,filter .12s}button:not(:disabled):hover{transform:translateY(-1px);filter:brightness(1.04)}button:active{transform:translateY(1px)}
+li button{border-radius:12px}.row{animation:pop .18s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(min-width:901px) and (min-height:501px){
+ body{padding:clamp(6px,1.4vh,16px)}
+ .window{width:min(1600px,100%)}
+ .page{height:calc(100dvh - 195px);min-height:420px}
+ .left{width:clamp(250px,21vw,340px)}
+}
+@media(min-width:901px) and (min-height:501px) and (max-height:760px){
+ .window .browser{display:none}
+ .page{height:calc(100dvh - 120px)}
+ .card:not(.chatting) .frame img{width:55%}
+ .profile img{width:60px;height:60px}.folders{display:none}
+ nav{padding-top:20px}
+}
+@media(max-width:900px),(max-height:500px){
     body {
         padding: 0;
         display: block
@@ -1855,4 +1876,28 @@ body[data-theme=brutalist] #messages:empty::before {
     margin: 0 auto 2px;
     width: 22px;
     height: 22px
+}
+@media(max-width:900px),(max-height:500px){
+ .left>.friends{flex:1;max-height:none;min-height:0}
+ .page{box-shadow:none}
+ #messages,.scroll{padding-left:clamp(8px,3vw,28px);padding-right:clamp(8px,3vw,28px)}
+}
+@media(max-height:500px){
+ .left .tools{display:none}
+ nav button{padding:6px 0}#navSettings::before{display:none}
+ .page{height:calc(100dvh - 58px)}.card.chatting{padding-bottom:52px}
+ #send{flex-wrap:nowrap}#send input{order:0;flex:1}
+ .head{padding:4px 10px}
+}
+.mood{max-width:100%;overflow-wrap:anywhere}.profile>div{min-width:0}
+/* phones: menu on top */
+@media(max-width:700px),(max-height:500px){
+ nav{top:0;bottom:auto;border-top:0;border-bottom:2px solid var(--ink);padding:calc(6px + env(safe-area-inset-top,0px)) 6px 6px}
+ nav button{padding:10px 0}#navSettings::before{display:none}
+ .card.chatting{padding:calc(56px + env(safe-area-inset-top,0px)) 6px 6px}
+ .page{height:calc(100dvh - 66px - env(safe-area-inset-top,0px))}
+}
+@media(max-height:500px){
+ nav button{padding:6px 0}
+ .card.chatting{padding-top:46px}.page{height:calc(100dvh - 54px)}
 }
