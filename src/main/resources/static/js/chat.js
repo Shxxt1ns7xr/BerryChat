@@ -161,6 +161,7 @@ function openMenu(m, x, y) {
     $('text').value = m.text;
     setBar('Editing message');
   }));
+  menu.append(option('Delete for me', () => authed('/messages/' + m.id + '/me', { method: 'DELETE' }).catch(fail)));
   if (mine) menu.append(option('Delete for everyone', () => authed('/messages/' + m.id, { method: 'DELETE' }).catch(fail)));
   const emojis = document.createElement('div');
   emojis.append(...['❤️', '😂', '😮', '😢', '👍'].map(emoji => option(emoji, () =>
@@ -172,7 +173,7 @@ function openMenu(m, x, y) {
   }));
   menu.hidden = false;
   menu.style.left = Math.min(x, innerWidth - 200) + 'px';
-  menu.style.top = Math.max(8, Math.min(y, innerHeight - 290)) + 'px';
+  menu.style.top = Math.max(8, Math.min(y, innerHeight - 330)) + 'px';
 }
 document.addEventListener('click', e => { if (!e.target.closest('#menu')) document.getElementById('menu').hidden = true; });
 

@@ -46,6 +46,7 @@ public class AccountService {
             conversations.delete(c);
         }
         // In groups (including ones already left) only this user's data goes.
+        messages.findHiddenBy(me).forEach(m -> m.getHiddenFor().remove(me));
         messages.findReactedBy(me).forEach(m -> m.getReactions().remove(me));
         var sent = messages.findBySenderId(me);
         files.delete(sent.stream().map(m -> m.getAttachment()).filter(java.util.Objects::nonNull).toList());

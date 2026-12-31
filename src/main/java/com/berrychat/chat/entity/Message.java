@@ -18,6 +18,10 @@ public class Message {
     @CollectionTable(name = "message_reactions", joinColumns = @JoinColumn(name = "message_id"))
     @MapKeyColumn(name = "user_id") @Column(name = "emoji", length = 16)
     private java.util.Map<Long, String> reactions = new java.util.HashMap<>();
+    @ElementCollection
+    @CollectionTable(name = "message_hidden", joinColumns = @JoinColumn(name = "message_id"))
+    @Column(name = "user_id")
+    private java.util.Set<Long> hiddenFor = new java.util.HashSet<>();
     protected Message() {}
     public Message(Conversation conversation, User sender, String content) {
         this.conversation = conversation; this.sender = sender; this.content = content;
@@ -30,6 +34,7 @@ public class Message {
     public void replyTo(Long id) { replyTo = id; }
     public Long getReplyTo() { return replyTo; }
     public java.util.Map<Long, String> getReactions() { return reactions; }
+    public java.util.Set<Long> getHiddenFor() { return hiddenFor; }
     public Long getId() { return id; }
     public Conversation getConversation() { return conversation; }
     public User getSender() { return sender; }

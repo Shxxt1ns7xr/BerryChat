@@ -123,7 +123,7 @@ public class ChatService {
 
     public List<MessageView> history(Long me, Long conversationId, Long before) {
         requireMember(me, conversationId);
-        return messages.findTop50ByConversationIdAndIdLessThanOrderByIdDesc(conversationId, before).reversed().stream().map(this::view).toList();
+        return messages.findVisible(conversationId, before, me).reversed().stream().map(this::view).toList();
     }
 
     public Delivery send(Long me, Send s) {
@@ -201,7 +201,15 @@ public class ChatService {
     public List<MessageView> photos(Long me) {
         List<Long> ids = members.findByUserId(me).stream().map(x -> x.getConversation().getId()).toList();
         return messages.findTop60ByConversationIdInAndAttachmentTypeStartingWithAndContentNotOrderByIdDesc(ids, "image/", "sticker.png")
-            .stream().map(this::view).toList();
+            .stream().filter(m -> !m.getHiddenFor().contains(me)).map(this::view).toList();
+    }
+
+    /** "Delete for me": hides the message from this user only. */
+    public Delivery hide(Long me, Long messageId) {
+        Message m = message(messageId);
+        requireMember(me, m.getConversation().getId());
+        m.getHiddenFor().add(me);
+        return new Delivery(delivery(m, true).message(), List.of(me));
     }
 
     public Delivery remove(Long me, Long messageId) {

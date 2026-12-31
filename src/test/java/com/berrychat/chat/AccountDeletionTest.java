@@ -64,6 +64,10 @@ class AccountDeletionTest {
         Long kept = chat.send(y, new Send(group, "from y", null)).message().id();
         chat.react(x, kept, "👍");
 
+        chat.hide(y, kept);
+        assertTrue(chat.history(y, group, Long.MAX_VALUE).stream().noneMatch(v -> v.id().equals(kept)));
+        assertTrue(chat.history(z, group, Long.MAX_VALUE).stream().anyMatch(v -> v.id().equals(kept)));
+
         accounts.delete(x, "password123");
         assertEquals(1, messages.count());
         assertEquals(2, members.count());

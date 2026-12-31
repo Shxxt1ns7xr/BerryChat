@@ -91,6 +91,9 @@ public class MessageController {
         ids.forEach(u -> broker.convertAndSendToUser(u.toString(), "/queue/events", "chats-changed"));
     }
 
+    @DeleteMapping("/api/messages/{id}/me")
+    public void deleteForMe(@PathVariable("id") Long id, Principal p) { publish(chat.hide(user(p), id)); }
+
     @GetMapping("/api/presence")
     public List<Long> presence(Principal p) {
         return chat.list(user(p)).stream().map(ConversationItem::userId).filter(java.util.Objects::nonNull)
